@@ -53,3 +53,6 @@ header.top .ar{color:#c9d6e2}
 .rowflex{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
 [dir=rtl] .passage .en{direction:ltr;text-align:left}
 @media (max-width:700px){table{display:block;overflow-x:auto;max-width:100%}}
+
+.progress{position:sticky;top:0;background:#fff;border:1px solid var(--line,#d5dde5);border-radius:8px;padding:.35rem .7rem;margin:.5rem 0;font-weight:600;z-index:5}
+@media (max-width:600px){.hide-sm{display:none}}

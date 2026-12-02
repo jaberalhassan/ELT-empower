@@ -207,3 +207,26 @@ def test_pages_render_for_every_module_and_simulation(app):
 def test_legacy_arabic_pages_are_rtl_and_new_pages_ltr(app):
     t = login(app, 'teacher1@demo.test')
     assert 'dir="rtl"' in t.get('/dashboard').data.decode() and 'dir="ltr"' in t.get('/lab').data.decode()
+
+
+def test_best_answer_is_not_always_in_the_same_position(tmp_path):
+    """Regression: the best option was authored in slot B for every item, so answering 'B' scored 100%."""
+    import re
+    from app import create_app
+    from core import ep_content as C
+    app = create_app(db_path=str(tmp_path / 'p.db'), demo=True)
+    def displayed_best_positions(email):
+        c = app.test_client()
+        t = re.search(r'name="_csrf" value="([^"]+)"', c.get('/login').get_data(as_text=True)).group(1)
+        c.post('/login', data={'email': email, 'password': 'demo1234', '_csrf': t})
+        html = c.get('/assess').get_data(as_text=True)
+        pos = []
+        for q in C.ASSESSMENT:
+            vals = re.findall(r'name="%s" value="(\d)"' % q['id'], html)
+            best = max(range(len(q['options'])), key=lambda k: q['options'][k][1])
+            pos.append(vals.index(str(best)))
+        return pos
+    a = displayed_best_positions('teacher1@demo.test'); b = displayed_best_positions('teacher2@demo.test')
+    assert len(set(a)) >= 3, 'best answer should appear in several positions'
+    assert a != b, 'different teachers should see different orders'
+    assert a.count(1) < len(a) * 0.6, 'always choosing the same slot must not score highly'

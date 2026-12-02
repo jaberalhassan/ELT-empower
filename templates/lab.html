@@ -5,7 +5,7 @@
 {% if not res %}
 <form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf }}">
 <h3><span class="step">2</span>Your instructional decision</h3>
-{% for o in s['options'] %}<label class="opt"><input type="radio" name="choice" value="{{ loop.index0 }}" required> {{ o[0] }}</label>{% endfor %}
+{% for i, o in shuffled(s['options'], s['id']) %}<label class="opt"><input type="radio" name="choice" value="{{ i }}" required> {{ o[0] }}</label>{% endfor %}
 <h3><span class="step">3</span>Explain your reasoning</h3><label for="reasoning">Why this decision, in this class?</label><textarea id="reasoning" name="reasoning" required minlength="10" maxlength="800"></textarea>
 <p><button class="btn">Get feedback</button></p></form>
 {% else %}

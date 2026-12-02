@@ -14,6 +14,13 @@ def _json(v, allowed=None, limit=20):
 
 
 def register(app, get_db, roles, week_cap=None, K_MIN=5):
+    import random as _random
+    def shuffled(opts, key):
+        """Per-teacher, stable display order (form value stays the original index) so the best answer is not always in the same slot."""
+        rnd = _random.Random(f"{g.user['id'] if getattr(g, 'user', None) else 0}:{key}")
+        idx = list(range(len(opts))); rnd.shuffle(idx)
+        return [(i, opts[i]) for i in idx]
+    app.jinja_env.globals['shuffled'] = shuffled
     def cfg():
         c = get_db(); d = dict(C.PILOT_DEFAULTS)
         for r in c.execute('SELECT key,value FROM ep_pilot_config'): d[r['key']] = r['value']

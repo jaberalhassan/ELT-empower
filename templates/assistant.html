@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% import '_m.html' as u %}{% block title %}AI coach{% endblock %}{% block body %}
+<h1>{{ u.bi('AI professional coach','المدرب المهني الذكي') }}</h1>
+<div class="card gen"><b>Demonstration mode.</b> No live language model is connected in this build. The coach finds passages in the approved teacher guides and adds a fixed, team-written suggestion and coaching questions. It declines when it cannot find a supporting passage. Passages marked <span class="badge b-off">teacher guide</span> are the official text; everything marked <span class="badge b-gen">suggestion</span> is team-written.</div>
+<form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<label for="q">Ask about a classroom challenge or a technique (English, or Arabic keywords)</label>
+<input id="q" name="q" type="text" maxlength="300" value="{{ q }}" placeholder="e.g. How do I correct mistakes during pair work?" required>
+<p class="muted sm">Do not enter student names or personal data. Questions are logged to improve the pilot.</p><p><button class="btn">Ask</button></p></form>
+{% if res %}
+{% if res['abstained'] %}<div class="card verdict-partial"><b>I can’t answer this from the approved guides.</b>
+<p>{% if res['reason']=='scope' %}This looks outside teaching practice (or asks for personal data).{% elif res['reason']=='weak_evidence' %}I did not find a passage in the approved guides that supports an answer. Try rephrasing with a classroom activity or skill (for example pair work, vocabulary, listening).{% else %}Please type a question.{% endif %}</p>
+<p><a href="{{ url_for('issue') }}?page=AI%20coach">Tell us if this answer should have been possible</a></p></div>
+{% else %}
+<h2>What the teacher guides say</h2>
+{% for p in res['passages'] %}<div class="passage"><span class="badge b-off">teacher guide</span> {% if p['status']=='approved_seed' %}<span class="badge b-seed">demo approval, not human-reviewed</span>{% else %}<span class="badge b-human">human-reviewed</span>{% endif %}
+<div class="en" lang="en">{{ p['excerpt'] }}</div><div class="cite">{{ p['book'] }} · PDF p.{{ p['page'] }} · {{ p['section'] }}{% for t in p['tags'] %} <span class="badge b-tag">{{ t }}</span>{% endfor %}</div></div>{% endfor %}
+{% if res['apply'] %}<h2>A suggestion to try <span class="badge b-gen">team-written, not from the guide</span></h2><div class="gen"><p>{{ res['apply']['text_en'] or '' }}</p><p lang="ar" dir="rtl">{{ res['apply']['text'] }}</p></div>
+<h3>Coaching questions</h3><ul>{% for c in res['coach'] %}<li>{{ c }}</li>{% endfor %}</ul>
+<p><a class="btn sec small" href="{{ url_for('apply_list') }}">Plan this as a classroom task</a></p>{% endif %}
+<p class="muted sm">Passages come from {{ res['passages']|length }} places in the guides. Check the page reference against your own copy before relying on it.</p>
+{% endif %}{% endif %}{% endblock %}

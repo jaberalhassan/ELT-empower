@@ -1,0 +1,3 @@
+{% macro bi(en, ar) %}{{ en }} <span class="ar" lang="ar" dir="rtl">{{ ar }}</span>{% endmacro %}
+{% macro bar(pct, label='') %}<div class="bar" role="img" aria-label="{{ label }} {{ pct if pct is not none else 'n/a' }}%"><i style="width:{{ pct or 0 }}%"></i></div>{% endmacro %}
+{% macro srcs(list, books) %}{% for k,p,_kw in list %}<span class="badge b-off">{{ books[k][0] }} · PDF p.{{ p }}</span>{% endfor %}{% endmacro %}

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% import '_m.html' as m %}{% block title %}Empower Path{% endblock %}{% block body %}
+<h1>{{ m.bi('Empower Path','مسارك المهني') }}</h1>
+<p>Your pathway is ordered by your diagnostic, interests and challenges. Each module takes 5–15 minutes. <span class="badge b-gen">Ordering is rule-based, not AI</span></p>
+{% if plan and plan|select|list %}<div class="card"><b>Pilot plan · week {{ week }} of {{ conf['weeks'] }}</b>
+<table><tr><th>Week</th><th>Modules</th></tr>{% for w in plan %}<tr {{ 'style=background:#e6f3ea' if loop.index==week }}><td>{{ loop.index }}</td><td>{% for mid in w %}<a href="{{ url_for('module', mid=mid) }}">{{ M[mid]['title'] }}</a>{{ ' · ' if not loop.last }}{% endfor %}</td></tr>{% endfor %}</table>
+<p class="muted sm">Also each week: one classroom simulation in the <a href="{{ url_for('lab') }}">Lab</a> and one classroom task in <a href="{{ url_for('apply_list') }}">Practice</a>.</p></div>{% endif %}
+{% for mid, why in recs %}{% set d = done.get(mid) %}<div class="card"><div class="rowflex"><span class="step">{{ loop.index }}</span><a href="{{ url_for('module', mid=mid) }}"><b>{{ M[mid]['title'] }}</b></a> <span class="ar" lang="ar" dir="rtl">{{ M[mid]['ar'] }}</span>
+{% if d and d['completed_at'] %}<span class="badge b-off">completed</span>{% elif d %}<span class="badge b-new">started</span>{% else %}<span class="badge b-todo">not started</span>{% endif %}</div>
+<p class="muted sm">{{ DOMAINS[M[mid]['domain']][0] }} · {{ M[mid]['minutes'] }} min · why here: {{ why }}</p></div>{% endfor %}{% endblock %}

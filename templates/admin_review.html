@@ -1,0 +1,13 @@
+{% set rtl = True %}{% extends 'base.html' %}{% block title %}مراجعة المحتوى{% endblock %}{% block body %}
+<h1>مراجعة المحتوى واعتماده</h1>
+<form method="get" class="card"><label for="doc">الكتاب</label><select id="doc" name="doc"><option value="">الكل</option>{% for d in docs %}<option value="{{ d['id'] }}" {{ 'selected' if doc==d['id'] }}>{{ d['title'] }}</option>{% endfor %}</select>
+<label for="st">الحالة</label><select id="st" name="status">{% for k,v in [('approved_seed','اعتماد تجريبي (بانتظار مراجعة بشرية)'),('draft','مسوّدة'),('approved','اعتماد بشري'),('rejected','مرفوض'),('all','الكل')] %}<option value="{{ k }}" {{ 'selected' if st==k }}>{{ v }}</option>{% endfor %}</select>
+<p><button class="btn">تصفية</button></p></form>
+{% for r in rows %}<div class="card"><div class="cite">{{ r['book'] }} · ص{{ r['page'] }} · {{ r['label'] }} · جودة: {{ r['quality'] }} · إصدار {{ r['version'] }}</div>
+<div class="en passage" lang="en" style="direction:ltr;text-align:left">{{ r['text'] }}</div>
+<div>{% for t in tags[r['id']] %}<span class="badge b-tag">{{ t }}</span>{% endfor %} <span class="badge {{ {'approved':'b-human','approved_seed':'b-seed','draft':'b-gen','rejected':'b-gen'}[r['status']] }}">{{ {'approved':'اعتماد بشري','approved_seed':'اعتماد تجريبي','draft':'مسوّدة','rejected':'مرفوض'}[r['status']] }}</span></div>
+<form method="post" action="{{ url_for('admin_decide', cid=r['id']) }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="text" name="note" placeholder="ملاحظة المراجع (اختياري)" aria-label="ملاحظة المراجع">
+<button class="btn small" name="action" value="approve">اعتماد</button> <button class="btn danger small" name="action" value="reject">رفض</button></form></div>
+{% else %}<p class="muted">لا مقاطع بهذه الحالة.</p>{% endfor %}
+<p>{% if page>1 %}<a href="?doc={{ doc or '' }}&status={{ st }}&page={{ page-1 }}">السابق</a>{% endif %} صفحة {{ page }} <a href="?doc={{ doc or '' }}&status={{ st }}&page={{ page+1 }}">التالي</a></p>
+{% endblock %}

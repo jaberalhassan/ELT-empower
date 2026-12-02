@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% import '_m.html' as u %}{% block title %}Final evaluation{% endblock %}{% block body %}
+<h1>Final evaluation</h1>
+<p>{% if done %}<span class="badge b-off">You have already submitted. Saving again updates your answers.</span>{% endif %} It takes about 8 minutes. Your answers are reported only in aggregate.</p>
+<form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf }}">
+{% for k,t in Q %}<fieldset><legend>{{ t }}</legend><div class="rowflex">{% for i in range(1,6) %}<label class="opt" style="display:inline-block"><input type="radio" name="{{ k }}" value="{{ i }}" required> {{ i }}</label>{% endfor %}</div></fieldset>{% endfor %}
+<fieldset><legend>How confident are you now in each area? (1–5)</legend>{% for k,v in DOMAINS.items() %}<label for="conf_{{ k }}">{{ v[0] }}</label><select id="conf_{{ k }}" name="conf_{{ k }}">{% for i in range(1,6) %}<option {{ 'selected' if i==3 }}>{{ i }}</option>{% endfor %}</select>{% endfor %}</fieldset>
+<label for="comment">What should change before a larger rollout?</label><textarea id="comment" name="comment" maxlength="1000"></textarea>
+<p class="muted sm">After this, you may retake the <a href="{{ url_for('assess') }}">diagnostic</a> to compare with your first attempt.</p>
+<p><button class="btn">Submit</button></p></form>{% endblock %}

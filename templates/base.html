@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="{{ 'ar' if rtl else 'en' }}" dir="{{ 'rtl' if rtl else 'ltr' }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}ELT Empower{% endblock %} · ELT Empower | تمكين</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="demo-banner" role="note">Pilot prototype · not an official product of NIEPD · proposed educational innovation · الاسم والهوية مؤقتان</div>
+<header class="top">
+  <a class="brand" href="{{ url_for('landing') }}">ELT Empower <span class="ar" lang="ar" dir="rtl">تمكين</span></a>
+  {% if me %}
+  <nav aria-label="Main" style="display:contents">
+    {% if me['role']=='teacher' %}
+      <a href="{{ url_for('my') }}">My growth</a><a href="{{ url_for('path') }}">Path</a><a href="{{ url_for('lab') }}">Lab</a><a href="{{ url_for('apply_list') }}">Practice</a><a href="{{ url_for('assistant_page') }}">AI coach</a><a href="{{ url_for('library') }}">Guides</a>
+    {% elif me['role'] in ('supervisor','principal') %}
+      <a href="{{ url_for('analytics') }}">Analytics</a>
+    {% else %}
+      <a href="{{ url_for('coach') }}">Coaching</a><a href="{{ url_for('admin_books') }}">Books</a><a href="{{ url_for('admin_review') }}">Review</a><a href="{{ url_for('library') }}">Guides</a><a href="{{ url_for('assistant_page') }}">AI coach</a>
+      {% if me['role']=='admin' %}<a href="{{ url_for('pilot') }}">Pilot</a><a href="{{ url_for('analytics') }}">Analytics</a><a href="{{ url_for('admin_users') }}">Users</a><a href="{{ url_for('admin_log') }}">Logs</a>{% endif %}
+    {% endif %}
+  </nav>
+  <span class="sp"></span>
+  <a href="{{ url_for('issue') }}">Report an issue</a>
+  <span class="sm">{{ me['name'] }} · {{ me['role'] }}</span>
+  <form method="post" action="{{ url_for('logout') }}" style="display:inline"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn sec small" style="background:transparent;color:#fff;border-color:#fff">Log out</button></form>
+  {% endif %}
+</header>
+<main id="main">
+{% for m in get_flashed_messages() %}<div class="flash" role="status">{{ m }}</div>{% endfor %}
+{% block body %}{% endblock %}
+</main>
+</body></html>

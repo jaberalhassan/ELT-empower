@@ -1,0 +1,13 @@
+{% set rtl = True %}{% extends 'base.html' %}{% block title %}تأمل{% endblock %}{% block body %}
+{% set s = ov['section'] %}
+<h1>تأمل بعد الحصة — {{ s['label'] }}</h1><p class="muted">ثلاثة أسئلة، أقل من دقيقتين. كل شيء اختياري، وما تكتبه يبقى لك.</p>
+<form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<h2 style="margin-top:0">١) ماذا جرّبت مما في البطاقة؟</h2>
+{% for a in ov['actions'][:4] %}<fieldset><legend class="en sm" lang="en" style="direction:ltr">{{ a['text'][:120] }}{{ '…' if a['text']|length>120 }}</legend>
+<label class="opt" style="display:inline-block"><input type="radio" name="a{{ loop.index0 }}" value="yes"> نفّذت</label>
+<label class="opt" style="display:inline-block"><input type="radio" name="a{{ loop.index0 }}" value="part"> جزئياً</label>
+<label class="opt" style="display:inline-block"><input type="radio" name="a{{ loop.index0 }}" value="no" checked> لم أنفّذ</label></fieldset>{% endfor %}
+<label for="worked">٢) ماذا نجح؟ وماذا لم ينجح؟</label><textarea id="worked" name="worked" maxlength="600"></textarea>
+<label for="change">٣) ماذا ستغيّر في المرة القادمة؟</label><textarea id="change" name="change" maxlength="600"></textarea>
+<p><button class="btn">حفظ في ملف الإنجاز</button></p></form>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% import '_m.html' as u %}{% block title %}Weekly feedback{% endblock %}{% block body %}
+<h1>Weekly feedback · week {{ week }}</h1>
+<form method="post" class="card" style="max-width:640px"><input type="hidden" name="_csrf" value="{{ csrf }}">
+{% for k,t in Q %}<fieldset><legend>{{ t }}</legend><div class="rowflex">{% for i in range(1,6) %}<label class="opt" style="display:inline-block"><input type="radio" name="{{ k }}" value="{{ i }}" required {{ 'checked' if prev and prev[k]==i }}> {{ i }}</label>{% endfor %}</div><span class="muted sm">1 = strongly disagree · 5 = strongly agree</span></fieldset>{% endfor %}
+<label for="minutes">Minutes spent on ELT Empower this week</label><input id="minutes" name="minutes" type="number" min="0" max="600" value="{{ prev['minutes'] if prev else '' }}">
+<label for="comment">Anything we should improve? (optional; no names)</label><textarea id="comment" name="comment" maxlength="600">{{ prev['comment'] if prev else '' }}</textarea>
+<p><button class="btn">Send</button></p></form>{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% import '_m.html' as u %}{% block title %}My growth{% endblock %}{% block body %}
+<h1>{{ u.bi('My professional growth','نموّي المهني') }}</h1>
+{% if nxt %}<div class="card"><b>Recommended next step</b><p><a class="btn" href="{{ nxt[1] }}">{{ nxt[0] }}</a></p></div>{% endif %}
+<div class="grid">
+<div class="card"><div class="kpi">{{ pr.values()|selectattr('completed_at')|list|length }}/{{ total_modules }}</div>modules completed</div>
+<div class="card"><div class="kpi">{{ sims|length }}/{{ EP.SIMS|length }}</div>simulations tried</div>
+<div class="card"><div class="kpi">{{ apps|selectattr('status','equalto','done')|list|length }}</div>classroom tasks recorded</div>
+</div>
+<div class="card"><h2 style="margin-top:0">Competency priorities</h2>
+{% if sc %}<p>Strengths: {% for k in strengths %}{{ DOMAINS[k][0] }}{{ ', ' if not loop.last }}{% else %}none identified yet{% endfor %}.<br>Priorities: {% for k in priorities %}{{ DOMAINS[k][0] }}{{ ', ' if not loop.last }}{% endfor %}.</p><p><a href="{{ url_for('assess_result') }}">View full profile</a></p>{% else %}<p>Not assessed yet. <a href="{{ url_for('assess') }}">Take the diagnostic</a>.</p>{% endif %}</div>
+{% if sims %}<div class="card"><h2 style="margin-top:0">Simulation performance</h2><table><tr><th>Scenario</th><th>Attempts</th><th>Best</th></tr>{% for s in sims %}<tr><td>{{ S[s['sim_id']]['title'] }}</td><td>{{ s['n'] }}</td><td>{{ s['best'] }}/2</td></tr>{% endfor %}</table></div>{% endif %}
+{% if reflections %}<div class="card"><h2 style="margin-top:0">My reflections</h2>{% for x in reflections %}<p><b>{{ x.m['title'] }}</b><br>{{ x.r['reflection'] }}</p>{% endfor %}</div>{% endif %}
+<div class="card"><h2 style="margin-top:0">Pilot</h2><p>Week {{ week }} of {{ conf['weeks'] }}.</p>
+<p>{% if not wf %}<a class="btn" href="{{ url_for('feedback_week') }}">Give this week’s feedback (1 min)</a>{% else %}<span class="badge b-off">weekly feedback done</span>{% endif %} <a class="btn sec" href="{{ url_for('feedback_final') }}">Final evaluation</a></p></div>
+<p class="sm"><a href="{{ url_for('my_export') }}">Export my data (JSON)</a> ·
+<form method="post" action="{{ url_for('delete_me') }}" style="display:inline" onsubmit="return confirm('Delete your account and all your data? This cannot be undone.')"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn danger small">Delete my account and data</button></form></p>{% endblock %}

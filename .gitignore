@@ -1,0 +1,7 @@
+.vercel
+__pycache__
+*.db
+.pytest_cache
+
+# Guide texts (copyrighted) are never committed
+data/sources/

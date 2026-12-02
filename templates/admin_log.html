@@ -1,0 +1,6 @@
+{% set rtl = True %}{% extends 'base.html' %}{% block title %}السجلات{% endblock %}{% block body %}
+<h1>سجل تحديثات المحتوى</h1>
+<table><tr><th>الوقت</th><th>المنفِّذ</th><th>الكيان</th><th>الإجراء</th><th>تفصيل</th></tr>{% for l in changes %}<tr><td>{{ l['at'] }}</td><td>{{ l['actor'] or 'النظام' }}</td><td>{{ l['entity'] }} #{{ l['entity_id'] }}</td><td>{{ l['action'] }}</td><td>{{ l['detail'] }}</td></tr>{% endfor %}</table>
+<h2>سجل التدقيق</h2>
+<table><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th><th>الهدف</th></tr>{% for a in audits %}<tr><td>{{ a['at'] }}</td><td>{{ a['actor'] or '—' }}</td><td>{{ a['action'] }}</td><td>{{ a['target'] }}</td></tr>{% endfor %}</table>
+{% endblock %}

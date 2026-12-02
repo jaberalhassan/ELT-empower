@@ -1,0 +1,9 @@
+{% set rtl = True %}{% extends 'base.html' %}{% block title %}إدارة الكتب{% endblock %}{% block body %}
+<h1>إدارة الكتب والمعالجة</h1>
+<div class="card"><form method="post" action="{{ url_for('admin_ingest') }}" style="display:inline"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn" name="source" value="local">تشغيل المعالجة من المجلد المحلي</button> <button class="btn sec" name="source" value="drive">الاستيراد من Google Drive</button></form>
+<p class="muted sm">المعالجة المحلية تعمل. استيراد Drive غير مفعّل في هذه النسخة (يحتاج بيانات اعتماد وموافقة صاحب المحتوى). إعادة التشغيل لا تغيّر الكتب غير المتغيرة (بصمة SHA-256).</p></div>
+<table><tr><th>الكتاب</th><th>الصفحات</th><th>مقاطع</th><th>اعتماد بشري / تجريبي / مسوّدة</th><th>مستبعدة (فهارس/قصيرة)</th><th>المصدر</th><th>حالة الترخيص</th></tr>
+{% for d in docs %}<tr><td><b>{{ d['title'] }}</b><br><span class="cite">إصدار {{ d['version'] }} · {{ d['ingested_at'] }}</span></td><td>{{ d['pages'] }} ({{ d['empty_pages'] }} فارغة)</td><td>{{ d['n_chunks'] }}</td><td>{{ d['n_h'] }} / {{ d['n_s'] }} / {{ d['n_d'] }}</td><td>{{ d['n_bad'] }}</td><td class="sm">{{ d['source_kind'] }}</td>
+<td>{% if me['role']=='admin' %}<form method="post" action="{{ url_for('admin_license', did=d['id']) }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="text" name="license_status" value="{{ d['license_status'] }}" aria-label="حالة الترخيص"><button class="btn sec small">حفظ</button></form>{% else %}{{ d['license_status'] }}{% endif %}</td></tr>{% endfor %}</table>
+<p class="warn sm">«حالة الترخيص» تُدخل يدوياً ولم يُتحقق منها. لا تُنشر الكتب للمعلمين قبل توثيق إذن الناشر والمعهد.</p>
+{% endblock %}

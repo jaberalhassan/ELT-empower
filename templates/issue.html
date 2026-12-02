@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% import '_m.html' as u %}{% block title %}Report an issue{% endblock %}{% block body %}
+<h1>Report a technical or content issue</h1>
+<form method="post" class="card" style="max-width:640px"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<label for="category">Category</label><select id="category" name="category">{% for c in cats %}<option>{{ c }}</option>{% endfor %}</select>
+<label for="page">Where did it happen? (page or module name)</label><input id="page" name="page" type="text" maxlength="120" value="{{ page }}">
+<label for="description">What happened?</label><textarea id="description" name="description" required minlength="10" maxlength="1000"></textarea>
+<p class="muted sm">Do not include passwords or student information.</p><p><button class="btn">Send</button></p></form>{% endblock %}

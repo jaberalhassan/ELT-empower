@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% import '_m.html' as u %}{% block title %}{{ m['title'] }}{% endblock %}{% block body %}
+<p><a href="{{ url_for('path') }}">← Path</a></p>
+<h1>{{ m['title'] }} <span class="ar" lang="ar" dir="rtl">{{ m['ar'] }}</span></h1>
+<p class="muted">{{ DOMAINS[m['domain']][0] }} · about {{ m['minutes'] }} minutes · {% if row['completed_at'] %}<span class="badge b-off">completed</span>{% else %}<span class="badge b-new">in progress</span>{% endif %}</p>
+<div class="card"><h3><span class="step">1</span>Professional learning objective</h3><p>{{ m['objective'] }}</p>
+<h3><span class="step">2</span>Connection to the national English curriculum</h3><p>{{ m['link'] }}</p>
+<p class="cite">Official source: {{ u.srcs(m['sources'], EP.BOOKS) }} <span class="muted">PDF page numbers of the ingested guide</span></p></div>
+<div class="card gen"><h3><span class="step">3</span>Pedagogical concept <span class="badge b-gen">written by the project team</span></h3><p>{{ m['concept'] }}</p>
+<h3><span class="step">4</span>Classroom example <span class="badge b-gen">illustration, not from the book</span></h3><p>{{ m['example'] }}</p></div>
+<form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<h3><span class="step">5</span>Interactive activity</h3><p><b>{{ m['activity']['prompt'] }}</b></p>
+{% for o in m['activity']['options'] %}<label class="opt {{ ('verdict-best' if loop.index0==m['activity']['correct'] else 'verdict-weak') if result and (loop.index0==result['choice'] or loop.index0==m['activity']['correct']) }}"><input type="radio" name="activity" value="{{ loop.index0 }}" {{ 'checked' if result and result['choice']==loop.index0 }} required> {{ o }}</label>{% endfor %}
+{% if result %}<p class="{{ 'verdict-best' if result['ok'] else 'verdict-partial' }}" style="padding:.5rem .8rem;border-radius:8px"><b>{{ 'Matches the guide-based approach.' if result['ok'] else 'Not the strongest option here.' }}</b> {{ m['activity']['explain'] }}</p>{% endif %}
+<h3><span class="step">6</span>Teaching scenario</h3>{% if sim %}<p>Try it in the Lab: <a class="btn sec small" href="{{ url_for('lab_sim', sid=sim['id']) }}">{{ sim['title'] }}</a></p>{% endif %}
+<h3><span class="step">7</span>Classroom application task</h3><ul>{% for t in m['tasks'] %}<li>{{ t }}</li>{% endfor %}</ul><p><a class="btn sec small" href="{{ url_for('apply_list') }}?module={{ m['id'] }}">Plan a classroom task</a></p>
+<h3><span class="step">8</span>Reflection question</h3><label for="reflection">{{ m['reflection'] }}</label><textarea id="reflection" name="reflection" maxlength="800">{{ row['reflection'] or '' }}</textarea>
+<p class="muted sm">Do not write student names or identifying details.</p>
+<p><button class="btn">{{ 'Save changes' if row['completed_at'] else 'Check my answer and complete module' }}</button></p></form>
+<div class="card gen"><h3><span class="step">9</span>Feedback and recommendations <span class="badge b-gen">project-team recommendation</span></h3><p>{{ m['feedback'] }}</p></div>
+<div class="card"><h3><span class="step">10</span>Source references</h3><p>{{ u.srcs(m['sources'], EP.BOOKS) }}</p><p class="muted sm">{{ EP.NO_MIDDLE_NOTE }}</p>
+<h3><span class="step">11</span>Estimated completion time</h3><p>{{ m['minutes'] }} minutes (activity and reflection included).</p></div>
+{% endblock %}

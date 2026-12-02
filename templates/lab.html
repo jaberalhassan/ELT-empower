@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% import '_m.html' as u %}{% block title %}{{ s['title'] }}{% endblock %}{% block body %}
+<p><a href="{{ url_for('lab') }}">← Lab</a></p>
+<h1>{{ s['title'] }} <span class="ar" lang="ar" dir="rtl">{{ s['ar'] }}</span></h1>
+<div class="card"><h3><span class="step">1</span>The situation</h3><p>{{ s['situation'] }}</p></div>
+{% if not res %}
+<form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<h3><span class="step">2</span>Your instructional decision</h3>
+{% for o in s['options'] %}<label class="opt"><input type="radio" name="choice" value="{{ loop.index0 }}" required> {{ o[0] }}</label>{% endfor %}
+<h3><span class="step">3</span>Explain your reasoning</h3><label for="reasoning">Why this decision, in this class?</label><textarea id="reasoning" name="reasoning" required minlength="10" maxlength="800"></textarea>
+<p><button class="btn">Get feedback</button></p></form>
+{% else %}
+{% set o = s['options'][res['choice']] %}
+<div class="card verdict-{{ res['verdict'] }}"><h3><span class="step">4</span>Feedback on your decision (attempt {{ res['attempt'] }})</h3>
+<p><b>You chose:</b> {{ o[0] }}</p><p><b>{{ {'best':'Strong decision for this situation','partial':'Partly effective','weak':'Unlikely to help here'}[res['verdict']] }}.</b> {{ o[2] }}</p>
+<p class="muted sm">Your reasoning: “{{ res['reasoning'] }}”</p></div>
+<div class="card"><h3><span class="step">5</span>Explore the alternatives</h3>
+{% for a in s['options'] %}<div class="q verdict-{{ a[1] }}"><b>{{ a[0] }}</b> <span class="badge b-tag">{{ {'best':'strong','partial':'partly effective','weak':'unlikely to help'}[a[1]] }}</span><p class="muted">{{ a[2] }}</p></div>{% endfor %}
+<p class="cite">Source: {{ u.srcs(s['sources'], EP.BOOKS) }} · the feedback texts are <span class="badge b-gen">written by the project team</span>, not quotations from the book.</p></div>
+<div class="rowflex"><a class="btn sec" href="{{ url_for('lab_sim', sid=s['id']) }}">6 · Retry the scenario</a></div>
+<form method="post" action="{{ url_for('lab_reflect', sid=s['id']) }}" class="card"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="aid" value="{{ res['aid'] }}">
+<h3><span class="step">7</span>Reflect on your decision</h3><label for="refl">What will you do differently in a real lesson?</label><textarea id="refl" name="reflection" maxlength="600"></textarea><p><button class="btn">Save reflection</button></p></form>
+{% endif %}{% endblock %}

@@ -1,0 +1,16 @@
+{% set rtl = True %}{% extends 'base.html' %}{% block title %}التحليلات{% endblock %}{% block body %}
+<h1>لوحة التحليلات (أرقام مجمّعة فقط)</h1>
+{% if demo %}<div class="gen"><span class="badge b-gen">بيانات تجريبية</span> الأرقام أدناه مولَّدة لأغراض العرض وليست قياساً حقيقياً.</div>{% endif %}
+<p class="muted">لا تُعرض أي بيانات لمدرسة فيها أقل من {{ K }} معلمين، ولا يظهر اسم معلم ولا نص تأمل. آخر ٤ أسابيع.</p>
+{% for s, m in rows %}<div class="card"><h2 style="margin-top:0">{{ s['name'] }}</h2>
+{% if m['hidden'] %}<p class="warn">مخفي: عدد المعلمين ({{ m['n'] }}) أقل من الحد الأدنى للعرض ({{ K }}) حماية للخصوصية.</p>
+{% else %}<div class="grid">
+<div><b>{{ m['active'] }}</b> / {{ m['n'] }}<br><span class="sm muted">معلمون نشطون</span></div>
+<div><b>{{ m['minutes_per_active_week'] }}</b> دقيقة<br><span class="sm muted">متوسط الأسبوع للمعلم النشط</span></div>
+<div><b>{{ m['opens'] }}</b><br><span class="sm muted">بطاقات دروس مفتوحة</span></div>
+<div><b>{{ m['rehearsals'] }}</b><br><span class="sm muted">بروفات</span></div>
+<div><b>{{ m['reflections'] }}</b><br><span class="sm muted">تأملات</span></div>
+<div><b>{{ m['answers'] }}</b> / {{ m['abstains'] }}<br><span class="sm muted">إجابات / اعتذارات المساعد</span></div></div>
+<p>الاستراتيجيات الأكثر طلباً: {{ m['top']|join('، ') or '—' }}</p>{% endif %}</div>{% endfor %}
+{% if content %}<div class="card"><h2 style="margin-top:0">حالة المحتوى</h2>{% for c in content %}<span class="badge b-tag">{{ {'draft':'مسوّدة','approved_seed':'اعتماد تجريبي','approved':'اعتماد بشري','rejected':'مرفوض'}[c['status']] }}: {{ c['n'] }}</span>{% endfor %}</div>{% endif %}
+{% endblock %}

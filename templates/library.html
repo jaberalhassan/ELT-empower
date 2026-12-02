@@ -1,0 +1,15 @@
+{% set rtl = True %}{% extends 'base.html' %}{% block title %}مكتبة المعرفة{% endblock %}{% block body %}
+<h1>مكتبة المعرفة</h1>
+<form method="get" class="card"><label for="q">ابحث في الأدلة (بالعربية أو الإنجليزية)</label>
+<input id="q" name="q" type="text" value="{{ q }}" placeholder="مثال: تصحيح الأخطاء، العمل الثنائي، phonics">
+<label for="doc">الكتاب</label><select id="doc" name="doc"><option value="">كل الكتب</option>{% for d in docs %}<option value="{{ d['id'] }}" {{ 'selected' if doc==d['id'] }}>{{ d['title'] }}</option>{% endfor %}</select>
+<p><button class="btn">بحث</button></p></form>
+{% if q %}<h2>نتائج البحث ({{ results|length }})</h2>
+{% for r in results %}<div class="passage"><span class="badge b-off">من الدليل</span> <a href="{{ url_for('section', sid=r['section_id']) }}">{{ r['label'] }}</a>
+<div class="en" lang="en">{{ r['excerpt'] }}</div><div class="cite">{{ r['book'] }} · ص{{ r['page'] }}</div></div>
+{% else %}<p class="muted">لا توجد نتائج في المحتوى المعتمد.</p>{% endfor %}{% endif %}
+{% if not q %}<h2>الكتب المتاحة</h2>
+<div class="grid">{% for d in docs %}<a class="card" href="{{ url_for('library', doc=d['id']) }}"><b>{{ d['title'] }}</b><br><span class="cite">{{ d['subject'] }} · {{ d['pages'] }} صفحة</span><br><span class="cite">الصف: {{ d['grade_label'] }}</span></a>{% endfor %}</div>{% endif %}
+{% if secs %}<h2>المقاطع</h2><p class="muted sm">المقاطع مقسّمة آلياً بحسب عناوين الدليل أو نوافذ من أربع صفحات، وتحتاج مراجعة بشرية.</p>
+<table><tr><th>المقطع</th><th>الصفحات</th><th>مقاطع معتمدة</th></tr>{% for s in secs %}<tr><td><a href="{{ url_for('section', sid=s['id']) }}">{{ s['label'] }}</a></td><td>{{ s['page_from'] }}–{{ s['page_to'] }}</td><td>{{ s['n_ok'] }}</td></tr>{% endfor %}</table>{% endif %}
+{% endblock %}

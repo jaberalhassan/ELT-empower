@@ -1,0 +1,17 @@
+{% set rtl = True %}{% extends 'base.html' %}{% block title %}لوحتي{% endblock %}{% block body %}
+<h1>حصتي القادمة</h1>
+<div class="card">
+  <p>اختر الدرس الذي ستدرّسه، وسيصلك ما يقوله الدليل عنه في صفحة واحدة.</p>
+  <p><a class="btn" href="{{ url_for('library') }}">اختيار حصة من المكتبة</a>
+     <a class="btn sec" href="{{ url_for('assistant_page') }}">سؤال للمساعد</a></p>
+</div>
+<div class="card" aria-label="رصيد الدقائق الأسبوعي">
+  <b>رصيدك هذا الأسبوع:</b> {{ minutes }} من {{ cap }} دقيقة
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{ cap }}" aria-valuenow="{{ [minutes,cap]|min }}"><i style="width:{{ ([minutes,cap]|min)/cap*100 }}%"></i></div>
+  <p class="muted sm">لا حدّ أدنى ولا إلزام؛ هذا سقف مقترح كي لا يتحول التطوير المهني إلى عبء.</p>
+</div>
+{% if recent %}<h2>عدتَ إلى</h2><div class="grid">{% for s in recent %}<a class="card" href="{{ url_for('section', sid=s['id']) }}"><b>{{ s['label'] }}</b><br><span class="cite">{{ s['book'] }} · ص{{ s['page_from'] }}–{{ s['page_to'] }}</span></a>{% endfor %}</div>{% endif %}
+<h2>مقترحة لك بحسب أولويتك: {{ prio_label }}</h2>
+<div class="grid">{% for s in picks %}<a class="card" href="{{ url_for('section', sid=s['id']) }}"><b>{{ s['label'] }}</b><br><span class="cite">{{ s['book'] }} · ص{{ s['page_from'] }}–{{ s['page_to'] }}</span><br><span class="badge b-gen">ترشيح آلي بحسب الوسم</span></a>{% endfor %}</div>
+{% if last_ref %}<div class="card"><b>آخر تأمل لك:</b> {{ last_ref['label'] or '' }} — {{ last_ref['at'][:10] }}<br>{{ last_ref['worked'] }}</div>{% endif %}
+{% endblock %}

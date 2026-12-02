@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% import '_m.html' as m %}{% block title %}Empower Profile{% endblock %}{% block body %}
+<h1>{{ m.bi('Empower Profile','الملف المهني') }}</h1>
+<p class="muted">About 5 minutes. Your answers personalise your pathway. You can change them later.</p>
+<form method="post" class="card">
+<input type="hidden" name="_csrf" value="{{ csrf }}">
+<div class="grid">
+<div><label for="stage">Educational stage</label><select id="stage" name="stage" required>{% for k,e,a in EP.STAGES %}<option value="{{ k }}" {{ 'selected' if p and p['stage']==k }}>{{ e }} · {{ a }}</option>{% endfor %}</select></div>
+<div><label for="grades">Grades you teach now</label><input id="grades" name="grades" type="text" placeholder="e.g. 5 and 6" value="{{ p['grades'] if p else '' }}"></div>
+<div><label for="years">Years of teaching experience</label><select id="years" name="years" required>{% for k,t in EP.EXPERIENCE %}<option value="{{ k }}" {{ 'selected' if p and p['years']==k }}>{{ t }}</option>{% endfor %}</select></div>
+<div><label for="prof">English proficiency (self-assessment)</label><select id="prof" name="proficiency" required>{% for k,t in EP.PROFICIENCY %}<option value="{{ k }}" {{ 'selected' if p and p['proficiency']==k }}>{{ t }}</option>{% endfor %}</select></div>
+</div>
+<fieldset><legend>Professional development interests</legend>{% for k,t in EP.INTERESTS %}<label class="opt"><input type="checkbox" name="interests" value="{{ k }}" {{ 'checked' if k in interests }}> {{ t }}</label>{% endfor %}</fieldset>
+<fieldset><legend>Teaching challenges you face</legend>{% for k,t in EP.CHALLENGES %}<label class="opt"><input type="checkbox" name="challenges" value="{{ k }}" {{ 'checked' if k in challenges }}> {{ t }}</label>{% endfor %}</fieldset>
+<fieldset><legend>Preferred learning goals</legend>{% for k,t in EP.GOALS %}<label class="opt"><input type="checkbox" name="goals" value="{{ k }}" {{ 'checked' if k in goals }}> {{ t }}</label>{% endfor %}</fieldset>
+<fieldset><legend>How confident are you now in each area? (1 = not yet, 5 = very confident)</legend>
+<p class="muted sm">This is a baseline so that you and the pilot team can see change at the end. It is self-reported.</p>
+{% for k,v in DOMAINS.items() %}<label for="conf_{{ k }}">{{ v[0] }} <span class="ar" lang="ar" dir="rtl">{{ v[1] }}</span></label><select id="conf_{{ k }}" name="conf_{{ k }}">{% for i in range(1,6) %}<option {{ 'selected' if baseline.get(k,3)==i }}>{{ i }}</option>{% endfor %}</select>{% endfor %}</fieldset>
+<div class="card sm"><b>Privacy notice (draft, needs legal review before any real pilot).</b> We store your profile, answers, reflections and activity inside this platform. Only you see your individual answers. Administrators see aggregated results; trainers see only the classroom tasks where you ask for feedback. No student names or identifiable student information should be entered. You can export or delete your data at any time. The diagnostic is formative and is not an official evaluation of your performance.</div>
+<label class="opt"><input type="checkbox" name="agree" value="1" required> I have read the privacy notice and agree to take part.</label>
+<p><button class="btn">Save and continue</button></p></form>{% endblock %}

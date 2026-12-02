@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% import '_m.html' as m %}{% block title %}Empower Assess{% endblock %}{% block body %}
+<h1>{{ m.bi('Empower Assess','التشخيص المهني') }}</h1>
+<p>16 classroom situations. For each, choose what you would most likely do. There is no pass or fail: this is a <b>formative diagnostic</b>, not a certification or a performance evaluation. About 15 minutes.</p>
+{% if prev %}<p class="warn">You have taken this {{ prev['attempt_no'] }} time(s). Retaking compares with your first attempt; scores can rise partly because you have seen the questions.</p>{% endif %}
+<form method="post">
+<input type="hidden" name="_csrf" value="{{ csrf }}">
+{% for q in EP.ASSESSMENT %}<fieldset class="q"><legend><span class="step">{{ loop.index }}</span><b>{{ q['title'] }}</b> <span class="badge b-tag">{{ DOMAINS[q['domain']][0] }}</span></legend>
+<p>{{ q['situation'] }}</p>
+{% for o in q['options'] %}<label class="opt"><input type="radio" name="{{ q['id'] }}" value="{{ loop.index0 }}" {{ 'checked' if form.get(q['id'])==loop.index0|string }} required> {{ o[0] }}</label>{% endfor %}</fieldset>{% endfor %}
+<p><button class="btn">See my competency profile</button></p></form>{% endblock %}

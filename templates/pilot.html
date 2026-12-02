@@ -1,0 +1,38 @@
+{% extends 'base.html' %}{% import '_m.html' as u %}{% block title %}Pilot dashboard{% endblock %}{% block body %}
+<h1>{{ u.bi('Pilot administration','إدارة التجربة') }}</h1>
+<p class="rowflex"><a class="btn {{ '' if not demo else 'sec' }}" href="{{ url_for('pilot') }}">Real pilot data</a><a class="btn {{ 'sec' if not demo }}" href="{{ url_for('pilot') }}?demo=1">Demonstration data (synthetic)</a></p>
+{% if demo %}<div class="card gen"><b>Synthetic demonstration data.</b> Generated for institutional presentations. It does not describe real teachers or real results.</div>{% endif %}
+{% set n = st['n'] %}
+<h2>Participation</h2>
+<div class="grid"><div class="card"><div class="kpi">{{ n }}</div>registered teachers (limit {{ conf['max_participants'] }})</div>
+{% if n and not st['hidden'] %}<div class="card"><div class="kpi">{{ st['onboarded'] }}</div>completed profile</div><div class="card"><div class="kpi">{{ st['assessed'] }}</div>took the diagnostic</div>
+<div class="card"><div class="kpi">{{ st['modules_done'] }}</div>modules completed by {{ st['active_modules'] }} teachers</div><div class="card"><div class="kpi">{{ st['sim_attempts'] }}</div>simulation attempts by {{ st['sim_users'] }} teachers</div>
+<div class="card"><div class="kpi">{{ st['apps_done'] }}/{{ st['apps_planned'] }}</div>classroom tasks recorded / planned</div>{% endif %}</div>
+{% if st['hidden'] %}<div class="card gen">Detailed results are hidden until at least {{ K }} teachers have registered, so that no individual can be identified. The platform never shows names, rankings or individual scores here.</div>
+{% elif n %}
+<h2>Common professional development needs</h2><p class="muted sm">Mean diagnostic score per area (first attempt){% if st['paired'] %}, and latest attempt for the {{ st['paired'] }} teachers who retook it{% endif %}. This is not a validated measure.</p>
+<table><tr><th>Area</th><th>First attempt</th>{% if st['paired'] %}<th>Latest</th>{% endif %}</tr>{% for k,v in DOMAINS.items() %}<tr><td>{{ v[0] }}</td><td>{{ st['domain_first'][k] if st['domain_first'][k] is not none else 'n/a' }}%</td>{% if st['paired'] %}<td>{{ st['domain_last'][k] if st['domain_last'][k] is not none else 'n/a' }}%</td>{% endif %}</tr>{% endfor %}</table>
+<h2>Most frequently selected teaching challenges</h2><table>{% for k,c in st['challenges'] %}<tr><td>{{ dict(EP.CHALLENGES)[k] }}</td><td>{{ c }}</td></tr>{% else %}<tr><td class="muted">none</td></tr>{% endfor %}</table>
+<p class="muted sm">Stages: {% for k,c in st['stage'].items() %}{{ k }} {{ c }}{{ ', ' if not loop.last }}{% endfor %}</p>
+<h2>Module completion</h2><table><tr><th>Module</th><th>Completed by</th></tr>{% for m in EP.MODULES %}<tr><td>{{ m['title'] }}</td><td>{{ st['by_module'].get(m['id'],0) }}</td></tr>{% endfor %}</table>
+<h2>Simulation performance (mean score 0–2)</h2><table>{% for sid,(a,c) in st['sims'].items() %}<tr><td>{{ S[sid]['title'] }}</td><td>{{ a }} ({{ c }} attempts)</td></tr>{% endfor %}</table>
+<h2>Weekly teacher feedback (1–5)</h2><table><tr><th>Week</th><th>Responses</th><th>Usability</th><th>Relevance</th><th>Minutes</th></tr>{% for w in st['weekly'] %}<tr><td>{{ w['week'] }}</td><td>{{ w['n'] }}</td><td>{{ w['usability'] }}</td><td>{{ w['relevance'] }}</td><td>{{ w['minutes'] }}</td></tr>{% endfor %}</table>
+{% if st['comments'] %}<h3>Anonymous comments</h3><ul>{% for c in st['comments'] %}<li>{{ c }}</li>{% endfor %}</ul>{% endif %}
+<h2>Final evaluation ({{ st['final_n'] }} responses)</h2>
+{% if st['final_n'] %}<table>{% for k,t in EP.FINAL_QUESTIONS %}<tr><td>{{ t }}</td><td>{{ st['final'].get(k) }}</td></tr>{% endfor %}</table>
+<p>Self-reported confidence: before {{ st['conf_pre'] }} → after {{ st['conf_post'] }} (n={{ st['conf_n'] }}, scale 1–5).</p>{% endif %}
+<h2>AI assistant use</h2><p>{{ st['ai']['n'] }} questions, {{ st['ai']['abstained'] }} declined for lack of a source or out of scope.</p>
+<div class="card gen"><b>What these numbers are.</b> Measured: participation, completion, ratings and self-reported confidence. Not measured here: classroom practice by observation, or student achievement. Do not describe results as impact on student learning.</div>
+{% endif %}
+<h2>Technical issues</h2>
+<table><tr><th>When</th><th>Category</th><th>Where</th><th>Description</th><th>Status</th></tr>{% for i in issues %}<tr><td>{{ i['at'][:10] }}</td><td>{{ i['category'] }}</td><td>{{ i['page'] }}</td><td>{{ i['description'] }}</td><td><form method="post" action="{{ url_for('pilot_issue', iid=i['id']) }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><select name="status" aria-label="Status" onchange="this.form.submit()">{% for s in ['open','in_progress','resolved'] %}<option {{ 'selected' if i['status']==s }}>{{ s }}</option>{% endfor %}</select></form></td></tr>{% else %}<tr><td colspan="5" class="muted">None reported.</td></tr>{% endfor %}</table>
+<h2>Configure the pilot</h2>
+<form method="post" action="{{ url_for('pilot_config') }}" class="card"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<div class="grid"><div><label for="name">Name</label><input id="name" name="name" type="text" value="{{ conf['name'] }}"></div><div><label for="weeks">Weeks (1–12)</label><input id="weeks" name="weeks" type="number" min="1" max="12" value="{{ conf['weeks'] }}"></div>
+<div><label for="mp">Maximum participants</label><input id="mp" name="max_participants" type="number" min="1" max="200" value="{{ conf['max_participants'] }}"></div><div><label for="sd">Start date</label><input id="sd" name="start_date" type="date" value="{{ conf['start_date'] }}"></div></div>
+<label class="opt"><input type="checkbox" name="require_invite" value="1" {{ 'checked' if conf['require_invite']=='1' }}> Registration requires an invitation code</label>
+<p class="muted sm">Weekly modules (comma-separated ids: {% for m in EP.MODULES %}{{ m['id'] }} = {{ m['title'] }}{{ '; ' if not loop.last }}{% endfor %}).</p>
+{% for i in range(conf['weeks']|int) %}<label for="week{{ i+1 }}">Week {{ i+1 }}</label><input id="week{{ i+1 }}" name="week{{ i+1 }}" type="text" value="{{ plan[i]|join(',') if i < plan|length else '' }}">{% endfor %}
+<p><button class="btn">Save configuration</button></p></form>
+<h2>Invitation codes</h2><form method="post" action="{{ url_for('pilot_invites') }}" class="rowflex"><input type="hidden" name="_csrf" value="{{ csrf }}"><label for="count" class="sm">How many</label><input id="count" name="count" type="number" min="1" max="30" value="5" style="width:6rem"><button class="btn small">Create codes</button></form>
+<table><tr><th>Code</th><th>Status</th></tr>{% for v in invites %}<tr><td><code>{{ v['code'] }}</code></td><td>{{ 'used' if v['used_by'] else 'available' }}</td></tr>{% endfor %}</table>{% endblock %}

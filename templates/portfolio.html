@@ -1,0 +1,14 @@
+{% set rtl = True %}{% extends 'base.html' %}{% block title %}ملف الإنجاز{% endblock %}{% block body %}
+<h1>ملف إنجازي المهني</h1>
+<p class="muted">هذا الملف لك وحدك: لا يرى المشرف ولا المدير ولا المعهد نصوص تأملاتك. تُحتسب في الأرقام المجمّعة أعداد الأنشطة فقط.</p>
+<p><a class="btn sec" href="{{ url_for('export_json') }}">تصدير بياناتي (JSON)</a></p>
+<h2>التأملات ({{ refl|length }})</h2>
+{% for r in refl %}<div class="card"><b>{{ r['label'] or 'تأمل عام' }}</b> <span class="cite">{{ r['book'] or '' }}{% if r['page_from'] %} · ص{{ r['page_from'] }}–{{ r['page_to'] }}{% endif %} · {{ r['at'][:16] }}</span>
+<p><b>ما نجح/لم ينجح:</b> {{ r['worked'] or '—' }}<br><b>التغيير القادم:</b> {{ r['change'] or '—' }}</p>
+</div>
+{% else %}<p class="muted">لا تأملات بعد. بعد حصتك القادمة افتح بطاقة الدرس واضغط «تأمل بعد الحصة».</p>{% endfor %}
+<h2>آخر البروفات</h2>
+{% for h in reh %}<div class="card sm">{{ h['label'] }} — {{ h['at'][:16] }} — الاستعداد: {{ ['','يحتاج مراجعة','جيد','تام'][h['confidence'] or 0] }}</div>{% else %}<p class="muted">لا بروفات بعد.</p>{% endfor %}
+<h2>حذف حسابي</h2>
+<form method="post" action="{{ url_for('delete_me') }}" onsubmit="return confirm('سيُحذف حسابك وكل تأملاتك ونشاطك نهائياً. متابعة؟')"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn danger">حذف حسابي وبياناتي نهائياً</button></form>
+{% endblock %}

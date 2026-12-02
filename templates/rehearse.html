@@ -1,0 +1,24 @@
+{% set rtl = True %}{% extends 'base.html' %}{% block title %}بروفة{% endblock %}{% block body %}
+{% set s = ov['section'] %}{% set sc = ov['scenario'] %}
+<h1>بروفة خمس دقائق — {{ s['label'] }}</h1>
+{% if done %}
+<div class="card"><h2 style="margin-top:0">{{ 'اخترت الخيار الذي يدعمه الدليل' if correct else 'الخيار الذي يدعمه الدليل مختلف' }}</h2>
+<p><b>الأنسب:</b> {{ sc['options'][sc['best']] }}</p>
+<p>{{ sc['why'] }}</p><p class="cite">المصدر: {{ sc['basis'][0] }} · ص{{ sc['basis'][1] }}</p>
+<p class="muted sm">لا درجات ولا ترتيب؛ هذه مرآة لك فقط وتُحفظ في ملفك.</p></div>
+<a class="btn" href="{{ url_for('section', sid=s['id']) }}">العودة إلى بطاقة الدرس</a>
+{% else %}
+<form method="post">
+<input type="hidden" name="_csrf" value="{{ csrf }}">
+<h2>١) ثلاثة إجراءات من الدليل</h2>
+{% for a in ov['actions'][:3] %}<div class="passage"><div class="en" lang="en">{{ a['text'] }}</div><div class="cite">ص{{ a['page'] }}</div></div>{% else %}<p class="muted">لا إجراءات مستخرجة لهذا المقطع.</p>{% endfor %}
+<h2>٢) سؤال موقف: {{ sc['title'] }}</h2>
+<span class="badge b-gen">سيناريو مقترح — لم يُراجع</span>
+<p>{{ sc['situation'] }}</p>
+<fieldset><legend class="sm">اختر ما كنت ستفعله</legend>
+{% for o in sc['options'] %}<label class="opt"><input type="radio" name="choice" value="{{ loop.index0 }}" required> {{ o }}</label>{% endfor %}</fieldset>
+<h2>٣) ما مدى استعدادك للحصة؟</h2>
+<fieldset><label class="opt"><input type="radio" name="confidence" value="1" required> أحتاج مراجعة أكثر</label><label class="opt"><input type="radio" name="confidence" value="2"> مستعد إلى حد جيد</label><label class="opt"><input type="radio" name="confidence" value="3"> مستعد تماماً</label></fieldset>
+<p><button class="btn">إنهاء البروفة</button></p></form>
+{% endif %}
+{% endblock %}

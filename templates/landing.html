@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% import '_m.html' as u %}{% block title %}Welcome{% endblock %}{% block body %}
+<h1>ELT Empower <span class="ar" lang="ar" dir="rtl">تمكين</span></h1>
+<p style="font-size:1.2rem"><b>Empowering Teachers. Transforming Learning.</b></p>
+<p>A curriculum-based professional development platform for EFL teachers in Saudi public schools. It turns the national English teacher books into short, practical learning you can use in your next lesson. <span class="ar" lang="ar" dir="rtl">نمكّن المعلم، لنرتقي بالتعلّم</span></p>
+<div class="card"><b>Know → Practice → Reflect → Grow</b>
+<p class="muted">Profile · Diagnostic · Personal path · Lab simulations · Classroom tasks · Reflection · Growth dashboard</p>
+<p><a class="btn" href="{{ url_for('join') }}">Join the pilot</a> <a class="btn sec" href="{{ url_for('login') }}">Log in</a></p></div>
+<div class="grid"><div class="card"><h3>Practical</h3><p>Modules of 5–15 minutes, each linked to a teacher-book page and a classroom task.</p></div>
+<div class="card"><h3>Honest about its sources</h3><p>Every reference names the book and page. Team-written suggestions are labelled as such.</p></div>
+<div class="card"><h3>Private by design</h3><p>No student data. You see your own answers. Administrators see aggregates only.</p></div></div>
+<p class="muted sm">This is a pilot prototype proposed to the National Institute for Educational Professional Development (NIEPD). It is not an official product of the Institute, and it makes no claim about student achievement.</p>{% endblock %}

@@ -1,0 +1,16 @@
+{% set rtl = True %}{% extends 'base.html' %}{% block title %}الملف المهني{% endblock %}{% block body %}
+<h1>ملفك المهني (دقيقتان)</h1>
+<form method="post" class="card" style="max-width:640px">
+<input type="hidden" name="_csrf" value="{{ csrf }}">
+<label for="stage">المرحلة</label><select id="stage" name="stage"><option>ابتدائي</option><option>متوسط</option><option>ثانوي</option></select>
+<label for="subject">المادة</label><select id="subject" name="subject"><option>اللغة الإنجليزية</option></select>
+<label for="grade">الصف</label><input id="grade" name="grade" type="text" value="{{ p['grade'] if p else '' }}">
+<label for="experience">سنوات الخبرة</label><select id="experience" name="experience"><option value="0-2">٠–٢</option><option value="3-7">٣–٧</option><option value="8+">٨ فأكثر</option></select>
+<fieldset><legend>تشخيص سريع: ما أكثر ما تريد تحسينه الآن؟</legend>
+<label class="opt"><input type="radio" name="priority" value="feedback" checked> تصحيح أخطاء الطلبة دون إحباطهم</label>
+<label class="opt"><input type="radio" name="priority" value="engagement"> إشراك الطلبة في أنشطة ثنائية وجماعية</label>
+<label class="opt"><input type="radio" name="priority" value="differentiation"> التعامل مع تفاوت المستويات وحجم الصف</label></fieldset>
+<div class="card sm"><b>إشعار الخصوصية (نموذج مبدئي — يحتاج مراجعة قانونية):</b> نحفظ ملفك وتأملاتك ونشاطك داخل المنصة. أنت وحدك ترى تأملاتك الفردية. يرى المشرف والمدير أرقاماً مجمّعة فقط ولا تُعرض لأقل من ٥ معلمين. يمكنك تصدير بياناتك وحذف حسابك في أي وقت. لا تُستخدم بيانات الطلبة في هذه النسخة.</div>
+<label class="opt"><input type="checkbox" name="agree" value="1" required> اطلعت على إشعار الخصوصية وأوافق</label>
+<p><button class="btn">متابعة</button></p></form>
+{% endblock %}

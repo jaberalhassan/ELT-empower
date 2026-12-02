@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% import '_m.html' as u %}{% block title %}Classroom task{% endblock %}{% block body %}
+<p><a href="{{ url_for('apply_list') }}">← Practice</a></p>
+<h1>{{ r['task'] }}</h1><p class="muted">{{ m['title'] }} · planned {{ r['planned_date'] }}{% if r['strategy'] %} · strategy: {{ r['strategy'] }}{% endif %}</p>
+<form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf }}"><h2 style="margin-top:0">After the lesson</h2>
+<label for="o">What did you do and what did you observe?</label><textarea id="o" name="observations" required>{{ r['observations'] or '' }}</textarea>
+<label for="s">How did learners respond? (no names)</label><textarea id="s" name="student_response">{{ r['student_response'] or '' }}</textarea>
+<label for="c">What was difficult?</label><textarea id="c" name="challenges">{{ r['challenges'] or '' }}</textarea>
+<label for="n">Next improvement step</label><input id="n" name="next_step" type="text" maxlength="400" value="{{ r['next_step'] or '' }}">
+<label class="opt"><input type="checkbox" name="request_feedback" value="1" {{ 'checked' if r['request_feedback'] }}> Ask a trainer for feedback on this task (the trainer will see this task and your name)</label>
+<p><button class="btn">Save to my portfolio</button></p></form>
+{% if r['trainer_feedback'] %}<div class="card verdict-best"><b>Trainer feedback</b> · {{ r['feedback_at'][:10] }}<p>{{ r['trainer_feedback'] }}</p></div>{% endif %}{% endblock %}

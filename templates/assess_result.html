@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% import '_m.html' as m %}{% block title %}Your competency profile{% endblock %}{% block body %}
+<h1>{{ m.bi('Your competency profile','ملفك في الكفايات') }}</h1>
+<div class="card gen"><b>How to read this.</b> Scores show how closely your choices matched the approaches in these scenarios (and in the teacher guides where a source is shown). Areas are measured with 1–2 scenarios each, so treat them as conversation starters, not measurements. Thresholds ({{ 75 }}% strength, below {{ 60 }}% priority) are working values, not validated cut-offs.</div>
+<div class="card"><div class="kpi">{{ sc['overall'] }}%</div> overall match · attempt {{ att['attempt_no'] }}{% if base %} · first attempt {{ base['overall'] }}%{% endif %}</div>
+<h2>By area</h2>
+{% for k,v in DOMAINS.items() %}<div class="rowflex"><div style="flex:1 1 260px"><b>{{ v[0] }}</b> <span class="ar" lang="ar" dir="rtl">{{ v[1] }}</span></div><div style="flex:2 1 240px">{{ m.bar(sc['domains'][k], v[0]) }}</div><div style="width:5.5rem">{{ sc['domains'][k] }}%{% if base %} <span class="muted sm">(was {{ base['domains'][k] }}%)</span>{% endif %}</div>
+{% if k in strengths %}<span class="badge b-off">strength</span>{% elif k in priorities %}<span class="badge b-todo">priority</span>{% endif %}</div>{% endfor %}
+<p class="muted sm">Cross-cutting: communicative language teaching {{ sc['cross']['clt'] }}% · pedagogical content knowledge {{ sc['cross']['pck'] }}%</p>
+<h2>Suggested next steps</h2>
+<div class="grid">{% for mid, why in recs %}<a class="card" href="{{ url_for('module', mid=mid) }}"><b>{{ M[mid]['title'] }}</b><br><span class="muted sm">{{ M[mid]['minutes'] }} min · {{ why }}</span></a>{% endfor %}</div>
+<p><a class="btn" href="{{ url_for('path') }}">See my full pathway</a></p>
+<h2>Why each result: review your answers</h2>
+{% for r in review %}<details class="q"><summary><b>{{ loop.index }}. {{ r.q['title'] }}</b> {% if r.chosen==r.best %}<span class="badge b-off">matched</span>{% else %}<span class="badge b-todo">review</span>{% endif %}</summary>
+<p><b>You chose:</b> {{ r.q['options'][r.chosen][0] }}<br><span class="muted">{{ r.q['options'][r.chosen][2] }}</span></p>
+{% if r.chosen!=r.best %}<p><b>Stronger option:</b> {{ r.q['options'][r.best][0] }}<br><span class="muted">{{ r.q['options'][r.best][2] }}</span></p>{% endif %}
+<p class="cite">{% if r.q['basis'] %}Source: {{ m.srcs(r.q['basis'], EP.BOOKS) }}{% else %}<span class="badge b-gen">Professional recommendation, not teacher-book content</span>{% endif %}</p></details>{% endfor %}
+<p><a class="btn sec" href="{{ url_for('assess') }}">Retake the diagnostic</a></p>{% endblock %}

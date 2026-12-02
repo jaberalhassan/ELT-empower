@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% import '_m.html' as u %}{% block title %}Empower Lab{% endblock %}{% block body %}
+<h1>{{ u.bi('Empower Lab','المختبر') }}</h1>
+<p>Realistic EFL classroom situations. Decide, explain your reasoning, get feedback specific to the situation, explore the alternatives and retry.</p>
+<div class="grid">{% for s in EP.SIMS %}{% set d = done.get(s['id']) %}<a class="card" href="{{ url_for('lab_sim', sid=s['id']) }}"><b>{{ s['title'] }}</b><br><span class="ar" lang="ar" dir="rtl">{{ s['ar'] }}</span><br>
+<span class="badge b-tag">{{ DOMAINS[s['domain']][0] }}</span> {% if d %}<span class="badge b-off">{{ d['n'] }} attempt(s) · best {{ d['best'] }}/2</span>{% else %}<span class="badge b-todo">not tried</span>{% endif %}</a>{% endfor %}</div>{% endblock %}

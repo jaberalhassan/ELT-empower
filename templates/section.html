@@ -1,0 +1,16 @@
+{% set rtl = True %}{% extends 'base.html' %}{% block title %}بطاقة الدرس{% endblock %}{% block body %}
+{% set s = ov['section'] %}
+<h1>{{ s['label'] }}</h1>
+<p class="cite">{{ s['book'] }} · ص{{ s['page_from'] }}–{{ s['page_to'] }} · المادة: {{ s['subject'] }} · الصف: {{ s['grade_label'] }}</p>
+<p><span class="badge b-off">محتوى مستخرج من الدليل</span>{% if ov['seed_only'] %}<span class="badge b-seed">اعتماد تجريبي — لم تتم مراجعة بشرية</span>{% endif %}<span class="badge b-gen">التقسيم والوسم آليان</span></p>
+<div class="card"><h2 style="margin-top:0">الاستراتيجيات الظاهرة في هذا المقطع</h2>
+{% for st in ov['strategies'] %}<span class="badge b-tag">{{ st['label'] }} ×{{ st['n'] }}</span>{% else %}<span class="muted">لا استراتيجيات واضحة بحسب الوسم الآلي.</span>{% endfor %}
+{% if ov['competencies'] %}<p class="sm muted">الكفايات المرتبطة (إطار تجريبي مقترح، يُستبدل بالإطار المعتمد): {{ ov['competencies']|join('، ') }}</p>{% endif %}</div>
+<div class="card"><h2 style="margin-top:0">ما يطلبه الدليل من المعلم في هذه الصفحات</h2>
+{% for a in ov['actions'] %}<div class="passage"><div class="en" lang="en">{{ a['text'] }}</div><div class="cite">{{ s['book'] }} · ص{{ a['page'] }}</div></div>
+{% else %}<p class="muted">لم يُستخرج إجراءات صفية واضحة من هذا المقطع؛ جرّب سؤال المساعد.</p>{% endfor %}</div>
+<p>
+{% if me['role']=='teacher' %}<a class="btn" href="{{ url_for('rehearse', sid=s['id']) }}">بروفة ٥ دقائق</a>{% endif %}
+<a class="btn sec" href="{{ url_for('assistant_page') }}">اسأل المساعد</a>
+{% if me['role']=='teacher' %}<a class="btn sec" href="{{ url_for('reflect', sid=s['id']) }}">تأمل بعد الحصة</a>{% endif %}</p>
+{% endblock %}

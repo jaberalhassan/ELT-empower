@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% import '_m.html' as u %}{% block title %}Log in{% endblock %}{% block body %}
+<h1>{{ u.bi('Log in','تسجيل الدخول') }}</h1>
+<form method="post" class="card" style="max-width:460px"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="username">
+<label for="pw">Password</label><input id="pw" name="password" type="password" required autocomplete="current-password">
+<p><button class="btn">Log in</button> <a href="{{ url_for('join') }}">Join the pilot</a></p></form>
+{% if demo_enabled %}<div class="card sm"><b>Demonstration accounts</b> (password <code>demo1234</code>): synthetic data for institutional presentations; never use real information.
+<table><tr><th>Role</th><th>Email</th></tr><tr><td>Teacher</td><td>teacher1@demo.test … teacher12@demo.test</td></tr><tr><td>Trainer</td><td>trainer@demo.test</td></tr><tr><td>Supervisor</td><td>supervisor@demo.test</td></tr><tr><td>Principal</td><td>principal1@demo.test</td></tr><tr><td>Administrator</td><td>admin@demo.test</td></tr></table></div>{% endif %}{% endblock %}

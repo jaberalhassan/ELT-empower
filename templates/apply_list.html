@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% import '_m.html' as u %}{% block title %}Practice & Reflect{% endblock %}{% block body %}
+<h1>{{ u.bi('Practice & Reflect','التطبيق والتأمل') }}</h1>
+<p>Learning counts when it reaches the classroom. Pick one small task from a module, set a date, try it, and record what happened. Do not record student names.</p>
+<form method="post" class="card" style="max-width:720px"><input type="hidden" name="_csrf" value="{{ csrf }}"><h2 style="margin-top:0">Plan a classroom task</h2>
+<label for="module">Module</label><select id="module" name="module" onchange="document.getElementById('tasks').hidden=false">{% for mid in done %}<option value="{{ mid }}" {{ 'selected' if request.args.get('module')==mid }}>{{ M[mid]['title'] }}</option>{% endfor %}{% if not done %}<option value="">Complete a module first</option>{% endif %}</select>
+<label for="task">Task (choose from the module, or write your own)</label><input id="task" name="task" type="text" maxlength="300" required list="tl">
+<datalist id="tl">{% for mid in done %}{% for t in M[mid]['tasks'] %}<option value="{{ t }}">{% endfor %}{% endfor %}</datalist>
+<label for="strategy">Strategy you will apply</label><input id="strategy" name="strategy" type="text" maxlength="300">
+<label for="planned_date">Planned date</label><input id="planned_date" name="planned_date" type="date" min="{{ today }}" required>
+<p><button class="btn" {{ 'disabled' if not done }}>Plan it</button></p></form>
+<h2>My classroom tasks</h2>
+{% for r in rows %}<a class="card" href="{{ url_for('apply_detail', aid=r['id']) }}"><b>{{ r['task'] }}</b><br><span class="muted sm">{{ M[r['module_id']]['title'] }} · planned {{ r['planned_date'] }} ·
+{% if r['status']=='done' %}<span class="badge b-off">recorded</span>{% else %}<span class="badge b-todo">to record</span>{% endif %}{% if r['trainer_feedback'] %}<span class="badge b-new">trainer feedback</span>{% endif %}</span></a>{% else %}<p class="muted">No tasks yet.</p>{% endfor %}{% endblock %}

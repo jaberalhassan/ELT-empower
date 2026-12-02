@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% import '_m.html' as u %}{% block title %}Coaching{% endblock %}{% block body %}
+<h1>Classroom tasks awaiting feedback</h1>
+<p class="muted">You see only tasks where the teacher asked for feedback. Be specific: one strength, one next step.</p>
+{% for r in rows %}<div class="card"><b>{{ r['task'] }}</b> <span class="badge b-tag">{{ M[r['module_id']]['title'] }}</span>{% if r['is_demo'] %} <span class="badge b-seed">demo data</span>{% endif %}
+<p><b>Observed:</b> {{ r['observations'] }}</p><p><b>Learner response:</b> {{ r['student_response'] }}</p><p><b>Difficult:</b> {{ r['challenges'] }}</p><p><b>Next step they chose:</b> {{ r['next_step'] }}</p>
+{% if r['trainer_feedback'] %}<div class="verdict-best" style="padding:.4rem .8rem">Sent: {{ r['trainer_feedback'] }}</div>{% else %}
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="aid" value="{{ r['id'] }}"><label for="f{{ r['id'] }}">Your feedback</label><textarea id="f{{ r['id'] }}" name="feedback" required minlength="5" maxlength="1000"></textarea><p><button class="btn small">Send feedback</button></p></form>{% endif %}</div>{% else %}<p class="muted">No requests yet.</p>{% endfor %}{% endblock %}

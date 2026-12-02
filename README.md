@@ -4,7 +4,7 @@ Empowering Teachers. Transforming Learning. A curriculum-based professional deve
 **Pilot prototype, not a finished product, not an official NIEPD product. No claim about student achievement is made or supported.**
 
 ## What works
-Registration by invitation · Profile · 16-scenario formative diagnostic · personalised path (9 modules) · Lab (7 simulations) · AI coach (extractive, labelled, abstains) · Practice & Reflect with trainer feedback · teacher growth page, export and deletion · pilot mode (config, invites, weekly feedback, final evaluation, issue reports, aggregated admin dashboard) · legacy Arabic guide library (book processing, review, lesson cards).
+Open registration (capped) · Profile · 16-scenario formative diagnostic · personalised path (9 modules) · Lab (7 simulations) · AI coach (extractive, labelled, abstains) · Practice & Reflect with trainer feedback · teacher growth page, export and deletion · pilot mode (config, invites, weekly feedback, final evaluation, issue reports, aggregated admin dashboard) · legacy Arabic guide library (book processing, review, lesson cards).
 ## What is not real
 No language model · Google Drive import not enabled · middle-school guides (Super Goal) not ingested · scenarios and feedback not yet reviewed by an ELT specialist · competency framework is a trial · demo accounts and demo dashboard data are synthetic.
 

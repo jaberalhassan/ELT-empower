@@ -30,9 +30,7 @@
 <form method="post" action="{{ url_for('pilot_config') }}" class="card"><input type="hidden" name="_csrf" value="{{ csrf }}">
 <div class="grid"><div><label for="name">Name</label><input id="name" name="name" type="text" value="{{ conf['name'] }}"></div><div><label for="weeks">Weeks (1–12)</label><input id="weeks" name="weeks" type="number" min="1" max="12" value="{{ conf['weeks'] }}"></div>
 <div><label for="mp">Maximum participants</label><input id="mp" name="max_participants" type="number" min="1" max="200" value="{{ conf['max_participants'] }}"></div><div><label for="sd">Start date</label><input id="sd" name="start_date" type="date" value="{{ conf['start_date'] }}"></div></div>
-<label class="opt"><input type="checkbox" name="require_invite" value="1" {{ 'checked' if conf['require_invite']=='1' }}> Registration requires an invitation code</label>
 <p class="muted sm">Weekly modules (comma-separated ids: {% for m in EP.MODULES %}{{ m['id'] }} = {{ m['title'] }}{{ '; ' if not loop.last }}{% endfor %}).</p>
 {% for i in range(conf['weeks']|int) %}<label for="week{{ i+1 }}">Week {{ i+1 }}</label><input id="week{{ i+1 }}" name="week{{ i+1 }}" type="text" value="{{ plan[i]|join(',') if i < plan|length else '' }}">{% endfor %}
 <p><button class="btn">Save configuration</button></p></form>
-<h2>Invitation codes</h2><form method="post" action="{{ url_for('pilot_invites') }}" class="rowflex"><input type="hidden" name="_csrf" value="{{ csrf }}"><label for="count" class="sm">How many</label><input id="count" name="count" type="number" min="1" max="30" value="5" style="width:6rem"><button class="btn small">Create codes</button></form>
-<table><tr><th>Code</th><th>Status</th></tr>{% for v in invites %}<tr><td><code>{{ v['code'] }}</code></td><td>{{ 'used' if v['used_by'] else 'available' }}</td></tr>{% endfor %}</table>{% endblock %}
+{% endblock %}

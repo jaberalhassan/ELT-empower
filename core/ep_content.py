@@ -307,7 +307,7 @@ SIMS = [
 SCORE = {'best': 2, 'partial': 1, 'weak': 0}
 
 # ---------------------------------------------------------------- pilot defaults and instruments
-PILOT_DEFAULTS = dict(name='ELT Empower pilot', weeks='4', max_participants='15', require_invite='1', start_date='',
+PILOT_DEFAULTS = dict(name='ELT Empower pilot', weeks='4', max_participants='15', start_date='',
                       plan='[["m1","m5"],["m3","m7"],["m2","m8"],["m9","m6"]]', sims_per_week='1')
 WEEKLY_QUESTIONS = [('usability', 'The platform was easy to use this week.'), ('relevance', 'The activities were relevant to my classroom.')]
 FINAL_QUESTIONS = [  # (key, text) all 1-5 Likert unless noted

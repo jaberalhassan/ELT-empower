@@ -6,6 +6,5 @@
 <label for="name">Full name</label><input id="name" name="name" type="text" required value="{{ form.get('name','') }}" autocomplete="name">
 <label for="email">Email</label><input id="email" name="email" type="email" required value="{{ form.get('email','') }}" autocomplete="username">
 <label for="password">Password (10+ characters)</label><input id="password" name="password" type="password" required minlength="10" autocomplete="new-password">
-{% if conf['require_invite']=='1' %}<label for="code">Invitation code</label><input id="code" name="code" type="text" required value="{{ form.get('code','') }}" autocomplete="off">{% endif %}
 <p><button class="btn">Create account</button> <a href="{{ url_for('login') }}">I already have an account</a></p>
 </form>{% endblock %}

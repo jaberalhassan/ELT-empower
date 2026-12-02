@@ -126,20 +126,18 @@ def test_registration_rules(app):
     c = app.test_client(); c.get('/join')
     bad = c.post('/join', data={'_csrf': csrf(c), 'name': 'X Y', 'email': 'nope', 'password': 'a-long-password', 'code': 'zzz'}); assert bad.status_code == 400
     r = c.post('/join', data={'_csrf': csrf(c), 'name': 'X Y', 'email': 'x1@example.org', 'password': 'short', 'code': 'zzz'}); assert r.status_code == 400
-    r = c.post('/join', data={'_csrf': csrf(c), 'name': 'X Y', 'email': 'x2@example.org', 'password': 'a-long-password', 'code': 'WRONG1'}); assert r.status_code == 400 and b'invitation code' in r.data
-    code = make_invites(app, 1)[0]
-    ok = register(app, 'x3@example.org', code)[1]; assert ok.status_code == 302
-    again = register(app, 'x4@example.org', code)[1]; assert again.status_code == 400          # one-time code
-    dup = register(app, 'x3@example.org', make_invites(app, 1)[0])[1]; assert dup.status_code == 400
+    assert b'nvitation' not in c.get('/join').data                                              # no invitation code field
+    ok = register(app, 'x3@example.org', '')[1]; assert ok.status_code == 302                  # registers without a code
+    dup = register(app, 'x3@example.org', '')[1]; assert dup.status_code == 400
 
 
 def test_participant_limit_is_configurable(app):
     ad = login(app, 'admin@demo.test')
     conn = db.connect(app.config['DB_PATH']); n = conn.execute("SELECT COUNT(*) FROM users WHERE role='teacher' AND is_demo=0 AND deleted_at IS NULL").fetchone()[0]
-    ad.post('/pilot/config', data={'_csrf': csrf(ad), 'name': 'T', 'weeks': '6', 'max_participants': str(n), 'start_date': '2026-12-06', 'require_invite': '1', 'week1': 'm1,m2', 'week2': 'zz,m3'})
+    ad.post('/pilot/config', data={'_csrf': csrf(ad), 'name': 'T', 'weeks': '6', 'max_participants': str(n), 'start_date': '2026-12-06', 'week1': 'm1,m2', 'week2': 'zz,m3'})
     r = register(app, 'late@example.org', make_invites(app, 1)[0])[1]; assert r.status_code == 400 and b'participant limit' in r.data
     cfgv = dict(conn.execute('SELECT key,value FROM ep_pilot_config').fetchall()); assert cfgv['weeks'] == '6' and json.loads(cfgv['plan'])[1] == ['m3']
-    ad.post('/pilot/config', data={'_csrf': csrf(ad), 'name': 'ELT Empower pilot', 'weeks': '4', 'max_participants': '15', 'require_invite': '1'})
+    ad.post('/pilot/config', data={'_csrf': csrf(ad), 'name': 'ELT Empower pilot', 'weeks': '4', 'max_participants': '15'})
 
 
 def test_role_boundaries(app):

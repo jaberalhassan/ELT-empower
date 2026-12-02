@@ -55,7 +55,7 @@ def register(app, get_db, roles, week_cap=None, K_MIN=5):
         conf = cfg()
         if request.method == 'POST':
             c = get_db(); f = request.form
-            email = f.get('email', '').strip().lower(); name = f.get('name', '').strip(); pw = f.get('password', ''); code = f.get('code', '').strip().upper()
+            email = f.get('email', '').strip().lower(); name = f.get('name', '').strip(); pw = f.get('password', '')
             err = None
             if not EMAIL_RX.match(email): err = 'Enter a valid email address.'
             elif not (2 <= len(name) <= 80): err = 'Enter your name (2–80 characters).'
@@ -64,14 +64,11 @@ def register(app, get_db, roles, week_cap=None, K_MIN=5):
             else:
                 n = c.execute("SELECT COUNT(*) n FROM users WHERE role='teacher' AND is_demo=0 AND deleted_at IS NULL").fetchone()['n']
                 if n >= int(conf['max_participants']): err = 'The pilot has reached its participant limit.'
-                inv = c.execute('SELECT * FROM ep_invites WHERE code=? AND used_by IS NULL', (code,)).fetchone()
-                if conf['require_invite'] == '1' and not inv: err = err or 'This invitation code is not valid or has been used.'
             if err:
                 flash(err); return render_template('join.html', conf=conf, form=f), 400
             org = c.execute("SELECT id FROM organizations WHERE name=? AND is_demo=0", ('ELT Empower pilot',)).fetchone()
             oid = org['id'] if org else c.execute("INSERT INTO organizations(name,kind,is_demo) VALUES('ELT Empower pilot','school',0)").lastrowid
             uid = c.execute('INSERT INTO users(email,name,pw_hash,role,org_id,is_demo,created_at) VALUES(?,?,?,?,?,0,?)', (email, name, generate_password_hash(pw), 'teacher', oid, db.now())).lastrowid
-            if inv: c.execute('UPDATE ep_invites SET used_by=?, used_at=? WHERE code=?', (uid, db.now(), code))
             db.audit(c, uid, 'register', '', request.remote_addr or ''); c.commit()
             session.clear(); session['uid'] = uid; session['csrf'] = secrets.token_hex(16)
             return redirect(url_for('onboarding'))
@@ -395,9 +392,8 @@ def register(app, get_db, roles, week_cap=None, K_MIN=5):
         c = get_db(); demo = request.args.get('demo') == '1'; conf = cfg()
         issues = c.execute("SELECT i.*, u.is_demo, u.role FROM ep_issues i LEFT JOIN users u ON u.id=i.user_id ORDER BY (i.status='open') DESC, i.id DESC LIMIT 50").fetchall()
         issues = [i for i in issues if bool(i['is_demo']) == demo]
-        invites = c.execute('SELECT * FROM ep_invites ORDER BY created_at DESC LIMIT 40').fetchall()
         db.audit(c, g.user['id'], 'view_pilot', 'demo' if demo else 'real'); c.commit()
-        return render_template('pilot.html', st=pilot_stats(demo), demo=demo, conf=conf, issues=issues, invites=invites, M=L.M_BY_ID, S=L.S_BY_ID, K=K_MIN,
+        return render_template('pilot.html', st=pilot_stats(demo), demo=demo, conf=conf, issues=issues, M=L.M_BY_ID, S=L.S_BY_ID, K=K_MIN,
                                plan=L.weekly_plan(conf))
 
     @app.route('/pilot/config', methods=['POST'])
@@ -409,7 +405,7 @@ def register(app, get_db, roles, week_cap=None, K_MIN=5):
             vals.update(weeks=str(w), max_participants=str(mp))
         except (ValueError, AssertionError):
             flash('Weeks must be 1–12 and participants 1–200.'); return redirect(url_for('pilot'))
-        vals['name'] = f.get('name', 'ELT Empower pilot')[:80]; vals['require_invite'] = '1' if f.get('require_invite') else '0'
+        vals['name'] = f.get('name', 'ELT Empower pilot')[:80]
         sd = f.get('start_date', '')
         try: datetime.date.fromisoformat(sd) if sd else None; vals['start_date'] = sd
         except ValueError: flash('Start date must be YYYY-MM-DD.'); return redirect(url_for('pilot'))
@@ -419,13 +415,6 @@ def register(app, get_db, roles, week_cap=None, K_MIN=5):
         vals['plan'] = json.dumps(plan)
         for k, v in vals.items(): c.execute('INSERT INTO ep_pilot_config(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', (k, v))
         db.audit(c, g.user['id'], 'pilot_config', json.dumps(vals)[:200]); c.commit(); flash('Pilot configuration saved.'); return redirect(url_for('pilot'))
-
-    @app.route('/pilot/invites', methods=['POST'])
-    @roles('admin')
-    def pilot_invites():
-        c = get_db(); n = min(max(request.form.get('count', 5, type=int), 1), 30)
-        for _ in range(n): c.execute('INSERT INTO ep_invites(code,stage,created_at) VALUES(?,?,?)', (secrets.token_hex(3).upper(), request.form.get('stage', '')[:20], db.now()))
-        c.commit(); flash(f'{n} invitation codes created.'); return redirect(url_for('pilot'))
 
     @app.route('/pilot/issue/<int:iid>', methods=['POST'])
     @roles('admin')

@@ -7,7 +7,7 @@
 ## Coverage against the brief
 | Requirement | Result | How tested |
 |---|---|---|
-| Registration and authentication | Pass | Invite-only registration, one-time codes, duplicate email, weak password, participant limit; login/logout inherited tests |
+| Registration and authentication | Pass | Open registration, duplicate email, weak password, participant limit; login/logout inherited tests |
 | Diagnostic | Pass | 16 scenarios render; incomplete submit is refused; scoring checked at 100%, 0% and a constructed profile; formative wording present |
 | Personalised recommendations | Pass | A speaking weakness puts the speaking module first; a stated reading challenge lifts the reading module for a strong profile |
 | Learning activities (9 modules, 11-part structure) | Pass | Every module page renders and shows objective, curriculum link, activity, reflection, sources, time; activity feedback correct/incorrect |

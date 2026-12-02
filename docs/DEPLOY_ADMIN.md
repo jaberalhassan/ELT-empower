@@ -20,8 +20,8 @@ python app.py     # development server only
 Production: run behind a WSGI server (e.g. `gunicorn 'app:create_app()'`) and a reverse proxy with HTTPS. Set `ELT_HTTPS=1` so session cookies are `Secure`. Back up `ELT_DB` daily.
 
 ## Administrator workflow
-1. **Pilot → Configure**: name, start date, weeks, weekly module ids, participant limit, invitation requirement.
-2. **Pilot → Invitation codes**: create codes, send one to each teacher privately.
+1. **Pilot → Configure**: name, start date, weeks, weekly module ids, participant limit.
+2. Registration is **open** (no invitation code); the participant limit is the only gate. Share the link with the teachers you want, and lower the limit or put the site behind access control if it must stay closed.
 3. **Review** (trainer): approve the guide passages that teachers and the AI coach may see. Until a passage is approved it is invisible to teachers.
 4. **Pilot** page: watch participation, issues; set issue status. Use **Real** vs **Demonstration** tabs.
 5. **Coaching** (trainer): give feedback on tasks where teachers asked for it.

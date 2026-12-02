@@ -343,7 +343,6 @@ def create_app(db_path=None, sources=None, demo=True):
         return render_template('admin_users.html', us=us)
 
     empower.register(app, get_db, roles, K_MIN=K_MIN)
-    import selftest; selftest.register(app)
 
     @app.errorhandler(403)
     def forbidden(_e):

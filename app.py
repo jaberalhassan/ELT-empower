@@ -22,6 +22,7 @@ def create_app(db_path=None, sources=None, demo=True):
     app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
     app.config['SESSION_COOKIE_SECURE'] = os.environ.get('ELT_HTTPS') == '1'
     conn = db.connect(app.config['DB_PATH'])
+    db.init_begin(conn)  # Postgres: serialise first-run setup across instances
     if not conn.execute('SELECT 1 FROM source_documents LIMIT 1').fetchone():
         ad = pipeline.LocalJsonAdapter(app.config['SOURCES'])
         for f in ad.list_books():
@@ -30,6 +31,7 @@ def create_app(db_path=None, sources=None, demo=True):
             pipeline.seed_approve(conn)
             seed.seed_demo(conn)
             seed.seed_ep_demo(conn)
+    db.init_end(conn)
     conn.close()
     app._index = None
 
@@ -139,9 +141,9 @@ def create_app(db_path=None, sources=None, demo=True):
         prio = {'feedback': 'feedback', 'engagement': 'pairwork', 'differentiation': 'mixed'}.get(p['priority'], 'feedback')
         picks = c.execute("""SELECT s.id, s.label, s.page_from, s.page_to, d.title book, COUNT(*) n FROM chunk_tags t
             JOIN chunks k ON k.id=t.chunk_id JOIN sections s ON s.id=k.section_id JOIN source_documents d ON d.id=s.doc_id
-            WHERE t.tag_key=? AND k.status IN ('approved','approved_seed') AND k.quality='ok' GROUP BY s.id ORDER BY n DESC LIMIT 4""", (prio,)).fetchall()
-        recent = c.execute("""SELECT DISTINCT s.id, s.label, s.page_from, s.page_to, d.title book FROM events e JOIN sections s ON s.id=e.section_id JOIN source_documents d ON d.id=s.doc_id
-            WHERE e.user_id=? AND COALESCE(e.meta,'')!='synthetic' AND e.kind='section_open' ORDER BY e.id DESC LIMIT 3""", (g.user['id'],)).fetchall()
+            WHERE t.tag_key=? AND k.status IN ('approved','approved_seed') AND k.quality='ok' GROUP BY s.id, d.title ORDER BY n DESC LIMIT 4""", (prio,)).fetchall()
+        recent = c.execute("""SELECT s.id, s.label, s.page_from, s.page_to, d.title book FROM events e JOIN sections s ON s.id=e.section_id JOIN source_documents d ON d.id=s.doc_id
+            WHERE e.user_id=? AND COALESCE(e.meta,'')!='synthetic' AND e.kind='section_open' GROUP BY s.id, d.title ORDER BY MAX(e.id) DESC LIMIT 3""", (g.user['id'],)).fetchall()
         last_ref = c.execute('SELECT r.*, s.label FROM reflections r LEFT JOIN sections s ON s.id=r.section_id WHERE r.user_id=? AND r.deleted_at IS NULL ORDER BY r.id DESC LIMIT 1', (g.user['id'],)).fetchone()
         return render_template('dashboard.html', picks=picks, recent=recent, minutes=week_minutes(g.user['id']), cap=WEEKLY_CAP_MIN, last_ref=last_ref, prio_label=STRATEGIES[prio][0])
 
@@ -341,6 +343,7 @@ def create_app(db_path=None, sources=None, demo=True):
         return render_template('admin_users.html', us=us)
 
     empower.register(app, get_db, roles, K_MIN=K_MIN)
+    import selftest; selftest.register(app)
 
     @app.errorhandler(403)
     def forbidden(_e):

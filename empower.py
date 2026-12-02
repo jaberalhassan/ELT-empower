@@ -386,7 +386,7 @@ def register(app, get_db, roles, week_cap=None, K_MIN=5):
     @roles('admin')
     def pilot():
         c = get_db(); demo = request.args.get('demo') == '1'; conf = cfg()
-        issues = c.execute('SELECT i.*, u.is_demo, u.role FROM ep_issues i LEFT JOIN users u ON u.id=i.user_id ORDER BY (i.status="open") DESC, i.id DESC LIMIT 50').fetchall()
+        issues = c.execute("SELECT i.*, u.is_demo, u.role FROM ep_issues i LEFT JOIN users u ON u.id=i.user_id ORDER BY (i.status='open') DESC, i.id DESC LIMIT 50").fetchall()
         issues = [i for i in issues if bool(i['is_demo']) == demo]
         invites = c.execute('SELECT * FROM ep_invites ORDER BY created_at DESC LIMIT 40').fetchall()
         db.audit(c, g.user['id'], 'view_pilot', 'demo' if demo else 'real'); c.commit()

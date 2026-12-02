@@ -38,8 +38,8 @@ def seed_demo(conn):
             day0 = today - datetime.timedelta(weeks=5 - w)
             for _ in range(rnd.randint(0, 3 if engagement > .5 else 1)):
                 at = (datetime.datetime.combine(day0, datetime.time(14, 0)) + datetime.timedelta(days=rnd.randint(0, 4), minutes=rnd.randint(0, 200))).isoformat(sep=' ')
-                sid = rnd.choice(secs)
-                for kind, mins in (('section_open', 1.5), ('rehearsal', 5), ('reflection', 2)):
+                sid = rnd.choice(secs) if secs else None
+                for kind, mins in (('section_open', 1.5), ('rehearsal', 5), ('reflection', 2)) if sid else ():
                     if kind == 'section_open' or rnd.random() < engagement:
                         conn.execute('INSERT INTO events(at,user_id,kind,section_id,minutes,meta) VALUES(?,?,?,?,?,?)', (at, uid, kind, sid, mins, 'synthetic'))
             if rnd.random() < engagement:
